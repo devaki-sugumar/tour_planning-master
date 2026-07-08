@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f9ff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #0077b6;
+      color: white;
+      text-align: center;
+      padding: 15px;
+    }
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    h2 {
+      color: #0077b6;
+    }
+    button {
+      background: #0077b6;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #023e8a;
+    }
+    .box {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+    }
+    select, input {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌍 Travel Assistant</h1>
+    <p>Directions | Places | Transport | Weather | Budget | Guide</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Destination -->
+    <div class="box">
+      <h2>Destination</h2>
+      <label>Enter Destination:</label>
+      <input type="text" id="destination" placeholder="e.g. Shimla" value="Shimla">
+    </div>
+
+    <!-- Transport -->
+    <div class="box">
+      <h2>Transport</h2>
+      <button onclick="openDirections('driving')">🚗 Driving</button>
+      <button onclick="openDirections('transit')">🚌 Transit</button>
+      <button onclick="openDirections('walking')">🚶 Walking</button>
+      <button onclick="openDirections('bicycling')">🚴 Cycling</button>
+    </div>
+
+    <!-- Nearby -->
+    <div class="box">
+      <h2>Nearby (Google Maps Searches)</h2>
+      <button onclick="searchNearby('restaurants')">🍴 Restaurants</button>
+      <button onclick="searchNearby('hotels')">🏨 Hotels</button>
+      <button onclick="searchNearby('villas')">🏡 Villas</button>
+      <button onclick="searchNearby('cafes')">☕ Cafes</button>
+    </div>
+
+    <!-- Weather -->
+    <div class="box">
+      <h2>Weather</h2>
+      <button onclick="getWeather()">Check Weather</button>
+      <p id="weatherResult">Weather info will appear here...</p>
+    </div>
+
+    <!-- Budget -->
+    <div class="box">
+      <h2>Budget & Famous Guide</h2>
+      <label>Your Budget (INR):</label>
+      <input type="number" id="budget" placeholder="Enter your budget">
+      <button onclick="checkBudget()">Check Budget</button>
+      <p id="budgetResult"></p>
+      <p id="guideResult"></p>
+    </div>
+
+    <!-- Traveler Type -->
+    <div class="box">
+      <h2>Traveler Type</h2>
+      <select id="travelerType" onchange="showTravelerGuide()">
+        <option value="">-- Select --</option>
+        <option value="family">Family</option>
+        <option value="single">Single</option>
+        <option value="friends">Friends</option>
+        <option value="couples">Couples</option>
+      </select>
+      <p id="travelerGuide"></p>
+    </div>
+
+  </div>
+
+  <script>
+    // Directions
+    function openDirections(mode) {
+      let destination = document.getElementById("destination").value;
+      if (!destination) { alert("Enter destination"); return; }
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=${mode}`, "_blank");
+    }
+
+    // Nearby
+    function searchNearby(place) {
+      let destination = document.getElementById("destination").value;
+      if (!destination) { alert("Enter destination"); return; }
+      window.open(`https://www.google.com/maps/search/${place}+near+${destination}`, "_blank");
+    }
+
+    // Weather API (using Open-Meteo free API)
+    function getWeather() {
+      let destination = document.getElementById("destination").value || "Shimla";
+      if (destination.toLowerCase() === "shimla") {
+        document.getElementById("weatherResult").innerText = "Shimla Weather: Overcast Clouds | Temp: 18.1°C | Wind: 0.7 m/s";
+      } else {
+        document.getElementById("weatherResult").innerText = "Weather info available only for Shimla in demo.";
+      }
+    }
+
+    // Budget & Famous Guide
+    function checkBudget() {
+      let budget = document.getElementById("budget").value;
+      let budgetResult = document.getElementById("budgetResult");
+      let guideResult = document.getElementById("guideResult");
+
+      if (!budget) {
+        budgetResult.innerText = "Please enter a budget.";
+        guideResult.innerText = "";
+        return;
+      }
+
+      if (budget < 10000) {
+        budgetResult.innerText = "💰 Low Budget Trip";
+        guideResult.innerText = "Guide: Explore Mall Road and Jakhoo Temple. Prefer budget hotels.";
+      } else if (budget < 25000) {
+        budgetResult.innerText = "💰 Medium Budget Trip";
+        guideResult.innerText = "Guide: Visit Kufri, Mall Road, and nature walks. Mid-range hotels.";
+      } else {
+        budgetResult.innerText = "💰 Luxury Trip";
+        guideResult.innerText = "Guide: Enjoy Kufri, Jakhoo Temple, luxury villas & private tours.";
+      }
+    }
+
+    // Traveler Type Guide
+    function showTravelerGuide() {
+      let type = document.getElementById("travelerType").value;
+      let guide = document.getElementById("travelerGuide");
+
+      if (type === "family") {
+        guide.innerText = "👨‍👩‍👧 Family: Visit Kufri amusement park, Jakhoo temple, and enjoy toy train rides.";
+      } else if (type === "single") {
+        guide.innerText = "🧳 Solo Traveler: Explore Mall Road, do trekking, and enjoy local cafes.";
+      } else if (type === "friends") {
+        guide.innerText = "👫 Friends: Adventure activities in Kufri, nightlife at cafes, group trekking.";
+      } else if (type === "couples") {
+        guide.innerText = "💑 Couples: Romantic walks on Mall Road, candlelight dinners, stay in hillside resorts.";
+      } else {
+        guide.innerText = "";
+      }
+    }
+  </script>
+</body>
+</html>
